@@ -1,0 +1,1401 @@
+﻿<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS OT-Guard · Sənaye 4.0 Digital Twin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f6f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0eff5;
+      --border: #e4e2ec;
+      --text-primary: #14151a;
+      --text-secondary: #646878;
+      --purple: #6d28d9;
+      --purple-light: #8b5cf6;
+      --purple-tint: rgba(109, 40, 217, 0.09);
+      --green: #059669;
+      --green-tint: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-tint: rgba(217, 119, 6, 0.13);
+      --red: #e11d48;
+      --red-tint: rgba(225, 29, 72, 0.13);
+      --shadow-sm: 0 2px 10px rgba(15, 17, 26, 0.04);
+      --shadow-md: 0 14px 36px rgba(15, 17, 26, 0.09);
+    }
+
+    body.dark-theme {
+      --bg-app: #090a0f;
+      --bg-surface: #11131a;
+      --bg-subtle: #181b24;
+      --border: rgba(255, 255, 255, 0.09);
+      --text-primary: #f3f4f8;
+      --text-secondary: #8e94a5;
+      --purple: #8b5cf6;
+      --purple-light: #a78bfa;
+      --purple-tint: rgba(139, 92, 246, 0.16);
+      --green: #10b981;
+      --green-tint: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-tint: rgba(245, 158, 11, 0.16);
+      --red: #ff3b4e;
+      --red-tint: rgba(255, 59, 78, 0.18);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Login Gate */
+    #login-screen {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at 50% 40%, #171a24 0%, #090a0f 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-box {
+      width: 410px; background: #12141d; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 34px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px; background: #f3f4f8;
+      display: flex; align-items: center; justify-content: center; color: #090a0f;
+    }
+    .login-box h1 { font-size: 19px; font-weight: 600; color: #f3f4f8; margin: 18px 0 6px; }
+    .login-box p { font-size: 13px; color: #8e94a5; line-height: 1.5; margin-bottom: 22px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+    .login-box .field label { color: #9ca3af; }
+    .field input, .field select {
+      width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--text-primary); font-size: 13.5px; font-weight: 500; outline: none;
+    }
+    .login-box .field input {
+      background: #191c27; border-color: rgba(255,255,255,0.12); color: #f3f4f8;
+    }
+    .field input:focus, .field select:focus { border-color: var(--purple); }
+
+    .btn-main {
+      width: 100%; padding: 11px 16px; border: none; border-radius: 10px;
+      background: #6d28d9; color: #fff; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: 0.18s;
+    }
+    .btn-main:hover { background: #5b21b6; }
+
+    /* Layout Shell */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Left Navigation Rail */
+    .sidebar {
+      width: 232px; background: var(--bg-surface); border-right: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; z-index: 20;
+    }
+    .brand-row {
+      display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11px; font-weight: 500; color: var(--purple); }
+
+    .nav-btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
+      background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 11px; text-align: left;
+      transition: 0.16s;
+    }
+    .nav-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-btn.active {
+      background: var(--purple-tint); color: var(--purple); font-weight: 600;
+    }
+
+    /* Main Workspace */
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    /* Minimal Executive Topbar */
+    .topbar {
+      height: 60px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; z-index: 20;
+    }
+    .page-heading { font-size: 14.5px; font-weight: 600; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .status-chip {
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--green-tint); color: var(--green); border: 1px solid rgba(5,150,105,0.22);
+    }
+    .status-chip.warning {
+      background: var(--amber-tint); color: var(--amber); border-color: rgba(217,119,6,0.3);
+    }
+    .status-chip.critical {
+      background: var(--red-tint); color: var(--red); border-color: rgba(255,59,78,0.35);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .action-btn {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-primary); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.16s;
+    }
+    .action-btn:hover { border-color: var(--purple); color: var(--purple); }
+    .action-btn.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .action-btn.purple:hover { color: #fff; opacity: 0.92; }
+
+    /* Pages */
+    .page { display: none; flex: 1; padding: 22px 26px; flex-direction: column; gap: 20px; }
+    .page.active { display: flex; }
+    .page.full-map { padding: 0; position: relative; }
+
+    /* ARCHITECTURAL 3D DIGITAL TWIN STAGE (OPSMASTER STYLE) */
+    .twin-canvas-wrap {
+      position: relative; flex: 1; width: 100%; height: calc(100vh - 60px);
+      background: radial-gradient(circle at 52% 48%, #161922 0%, #08090d 100%);
+      overflow: hidden; cursor: grab;
+    }
+    .twin-canvas-wrap:active { cursor: grabbing; }
+    #factory3d { width: 100%; height: 100%; display: block; }
+
+    /* Top Floating Zone Switcher Strip (Like OPSMASTER top pill bar) */
+    .top-zone-bar {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px; padding: 5px;
+      background: rgba(22, 25, 34, 0.85); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45); max-width: 92%; overflow-x: auto;
+    }
+    .top-zone-tab {
+      padding: 6px 12px; border-radius: 8px; border: none; background: transparent;
+      color: #9ca3af; font-size: 11.5px; font-weight: 600; letter-spacing: 0.3px;
+      cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+      transition: 0.16s;
+    }
+    .top-zone-tab:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+    .top-zone-tab.selected { background: #f3f4f8; color: #090a0f; }
+    .top-zone-tab.alert-tab { color: #ff5c6c; }
+    .top-zone-tab.selected.alert-tab { background: #ff3b4e; color: #ffffff; }
+
+    /* Left Floating Architectural Data HUD (Like OPSMASTER Left Panel) */
+    .hud-left {
+      position: absolute; top: 76px; left: 20px; width: 270px;
+      background: rgba(20, 23, 32, 0.84); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 14px;
+      padding: 18px; color: #f3f4f8; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .hud-section-lbl {
+      font-size: 10.5px; font-weight: 600; color: #8e94a5; letter-spacing: 0.7px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .hud-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.04);
+      margin-bottom: 6px; font-size: 12px;
+    }
+    .hud-row span:first-child { color: #9ca3af; }
+    .hud-row span:last-child { font-weight: 600; color: #f3f4f8; }
+
+    /* Right Floating Telemetry & Control HUD */
+    .hud-right {
+      position: absolute; top: 76px; right: 20px; width: 295px;
+      background: rgba(20, 23, 32, 0.84); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 14px;
+      padding: 18px; color: #f3f4f8; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .hud-metric-box {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 11px 13px; margin: 10px 0 12px;
+    }
+    .hud-desc { font-size: 12px; color: #cbd5e1; line-height: 1.55; margin-bottom: 14px; }
+
+    /* Bottom-Left Camera Controls (Rotate / Zoom / Reset) */
+    .cam-controls {
+      position: absolute; bottom: 20px; left: 20px; display: flex; gap: 8px;
+    }
+    .cam-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(22, 25, 34, 0.85); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12); color: #e5e7eb;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; transition: 0.15s;
+    }
+    .cam-btn:hover { background: #f3f4f8; color: #090a0f; }
+
+    /* Cards & Grids for Other Pages */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 22px; box-shadow: var(--shadow-sm);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .card-title { font-size: 14.5px; font-weight: 600; }
+    .card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .kpi-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 15px; padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-lbl { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+    .kpi-bottom { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+    .kpi-val { font-size: 24px; font-weight: 600; letter-spacing: -0.4px; }
+    .badge { font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 6px; }
+    .badge.ok { background: var(--green-tint); color: var(--green); }
+    .badge.warn { background: var(--amber-tint); color: var(--amber); }
+    .badge.bad { background: var(--red-tint); color: var(--red); }
+
+    .diag-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .diag-card {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 13px; padding: 16px;
+    }
+    .diag-kicker { font-size: 11.5px; font-weight: 600; color: var(--purple); margin-bottom: 6px; }
+    .diag-text { font-size: 13px; line-height: 1.55; color: var(--text-primary); }
+
+    /* Simulation Grid */
+    .sim-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+    .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .scen-card {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 13px;
+      padding: 15px; cursor: pointer; text-align: left; transition: 0.18s;
+    }
+    .scen-card:hover { border-color: var(--purple); transform: translateY(-1px); }
+    .scen-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+    .scen-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    .scen-tag { display: inline-block; margin-top: 9px; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 5px; }
+
+    /* AI Chat Workspace */
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 108px); }
+    .chat-messages {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      padding: 16px; background: var(--bg-subtle); border-radius: 13px; border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .bubble { max-width: 78%; padding: 12px 16px; border-radius: 13px; font-size: 13.5px; line-height: 1.55; }
+    .bubble.agent { background: var(--bg-surface); border: 1px solid var(--border); align-self: flex-start; }
+    .bubble.user { background: var(--purple); color: #fff; align-self: flex-end; }
+    .prompt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--purple); color: var(--purple); }
+    .chat-bar { display: flex; gap: 10px; }
+    .chat-bar input {
+      flex: 1; padding: 12px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-surface); color: var(--text-primary); font-size: 13.5px; outline: none;
+    }
+
+    /* Settings & Network */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .ip-option {
+      padding: 12px 14px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-subtle); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 13px; font-weight: 500;
+    }
+    .ip-option.active { border-color: var(--purple); background: var(--purple-tint); color: var(--purple); font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 11px; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-weight: 500; font-size: 12px; }
+    td { padding: 11px; border-bottom: 1px solid var(--border); }
+
+    @media (max-width: 1180px) {
+      .hud-left { display: none; }
+      .sidebar { width: 68px; padding: 16px 8px; }
+      .nav-btn span, .brand-row div { display: none; }
+      .kpi-row, .diag-grid, .sim-layout, .settings-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="dark-theme">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand-mark">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:#f3f4f8;">NEXUS OT-Guard</div>
+          <div style="font-size:12px;font-weight:500;color:#a78bfa;">Sənaye 4.0 Digital Twin</div>
+        </div>
+      </div>
+      <h1>Komanda Mərkəzinə Giriş</h1>
+      <p>3D memarlıq zavod kompleksi, real-vaxt şəbəkə sensoru və AI analitika bölmələrinə daxil olmaq üçün sessiyanı başladın.</p>
+      <div class="field">
+        <label>Operator Adı</label>
+        <input type="text" id="op-id" value="Sərdar Əliyev" />
+      </div>
+      <div class="field">
+        <label>Giriş Şifrəsi</label>
+        <input type="password" id="op-pass" value="4sim2026" />
+      </div>
+      <button class="btn-main" onclick="doLogin()">Sessiyanı Başlat</button>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" style="width:34px;height:34px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">NEXUS OT</div>
+          <div class="brand-sub">Sənaye 4.0</div>
+        </div>
+      </div>
+
+      <button class="nav-btn active" onclick="openPage('twin', '3D Müəssisə Kompleksi & Digital Twin', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>3D Zavod Xəritəsi</span>
+      </button>
+
+      <button class="nav-btn" onclick="openPage('analytics', 'İstehsalat Göstəriciləri və Diaqramlar', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Diaqramlar & KPI</span>
+      </button>
+
+      <button class="nav-btn" onclick="openPage('sim', 'Hücum və Nasazlıq Simulyatoru', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Simulyasiya</span>
+      </button>
+
+      <button class="nav-btn" onclick="openPage('ai', 'AI Analitik Agent', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>AI Agent</span>
+      </button>
+
+      <button class="nav-btn" onclick="openPage('settings', 'Şəbəkə Sensoru və Ayarlar', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ayarlar & Şəbəkə</span>
+      </button>
+
+      <div style="flex:1;"></div>
+
+      <button class="nav-btn" onclick="location.reload()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Sessiyanı Bitir</span>
+      </button>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div id="topbar-title" class="page-heading">3D Müəssisə Kompleksi & Digital Twin</div>
+
+        <div class="topbar-right">
+          <div id="global-status" class="status-chip">
+            <span class="dot"></span>
+            <span id="global-status-text">Bütün 7 sənaye zonası stabil işləyir</span>
+          </div>
+
+          <button class="action-btn" onclick="toggleTheme()">
+            <span id="theme-text">Açıq Tema</span>
+          </button>
+
+          <button class="action-btn purple" onclick="healSystem()">
+            Hamısını Yaşıl Et
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE 1: ARCHITECTURAL 3D DIGITAL TWIN -->
+      <section id="page-twin" class="page full-map active">
+        <div class="twin-canvas-wrap" id="mapStage">
+          <canvas id="factory3d"></canvas>
+
+          <!-- Top Zone Bar (OPSMASTER Style) -->
+          <div class="top-zone-bar" id="top-zone-bar"></div>
+
+          <!-- Left Building Data HUD -->
+          <div class="hud-left">
+            <div class="hud-section-lbl">Bina & Kompleks Məlumatı</div>
+            <div class="hud-row"><span>Kompleks</span><span id="hud-bname">İstehsalat Xətti #1</span></div>
+            <div class="hud-row"><span>Sahə</span><span>9.0 ha · 0.09 km²</span></div>
+            <div class="hud-row"><span>Təhlükəsizlik Sinifi</span><span>IEC-62443 A+</span></div>
+            <div class="hud-row"><span>Gündəlik Həcm</span><span id="hud-out">435 ton</span></div>
+
+            <div class="hud-section-lbl" style="margin-top:16px;">Alt Sistemlərin Statusu</div>
+            <div class="hud-row"><span>Turbin Sabitliyi</span><span id="hud-turb" style="color:#10b981;">Aktiv</span></div>
+            <div class="hud-row"><span>OT Firewall IDS</span><span id="hud-fw" style="color:#10b981;">Aktiv</span></div>
+            <div class="hud-row"><span>Enerji Səmərəliliyi</span><span id="hud-oee" style="color:#10b981;">97.1%</span></div>
+          </div>
+
+          <!-- Right Telemetry & Action HUD -->
+          <div class="hud-right">
+            <div class="hud-section-lbl" id="insp-code">LINE-01 · AKTİV ZONA</div>
+            <div style="font-size:16px;font-weight:600;color:#ffffff;" id="insp-name">İstehsalat Xətti #1</div>
+
+            <div class="hud-metric-box">
+              <div style="font-size:11px;color:#8e94a5;margin-bottom:3px;">Canlı Sensor Göstəricisi</div>
+              <div style="font-size:15px;font-weight:600;color:#10b981;" id="insp-metric">1450 RPM</div>
+            </div>
+
+            <div class="hud-desc" id="insp-detail">Gündəlik istehsal həcmi 435 ton səviyyəsindədir.</div>
+            <button class="btn-main" onclick="healSystem()">AI Agent ilə Bərpa Et</button>
+          </div>
+
+          <!-- Bottom-Left Camera Controls -->
+          <div class="cam-controls">
+            <button class="cam-btn" title="Sıfırla" onclick="rotAngle=0.66;zoomLevel=1.0;">↻</button>
+            <button class="cam-btn" title="Yaxınlaşdır" onclick="zoomLevel=Math.min(1.5,zoomLevel+0.12)">+</button>
+            <button class="cam-btn" title="Uzaqlaşdır" onclick="zoomLevel=Math.max(0.75,zoomLevel-0.12)">−</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: ANALYTICS & SMOOTH SPLINE CHART -->
+      <section id="page-analytics" class="page">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-lbl">Gündəlik İstehsal Həcmi</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val" id="kpi-out">435 t</span>
+              <span class="badge ok" id="b-out">Normal</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-lbl">Dayanma Müddəti</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val" id="kpi-down">3 dəq</span>
+              <span class="badge ok" id="b-down">Minimal</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-lbl">Məhsul İtkisi (Brak)</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val" id="kpi-loss">0.8%</span>
+              <span class="badge ok" id="b-loss">Təmiz</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-lbl">Zavod Səmərəliliyi (OEE)</div>
+            <div class="kpi-bottom">
+              <span class="kpi-val" id="kpi-oee">97.1%</span>
+              <span class="badge ok" id="b-oee">Optimal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">7 Günlük İstehsal Dinamikası və Anomaliya Nöqtələri</div>
+              <div class="card-sub">Nöqtələrin üzərinə gələrək həmin günün səbəbini və göstəricilərini yoxlayın</div>
+            </div>
+            <span class="badge ok" style="background:var(--purple-tint);color:var(--purple);">4SİM Çağırış 05</span>
+          </div>
+          <div style="position:relative;height:250px;width:100%;">
+            <canvas id="smoothChart" style="width:100%;height:100%;"></canvas>
+            <div id="chart-tooltip" style="display:none;position:absolute;pointer-events:none;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-size:12px;box-shadow:var(--shadow-md);"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Avtomatik Kök-Səbəb Hesabatı</div>
+              <div class="card-sub">Göstərici dəyişikliyi zamanı 3 əsas suala verilən struktur cavab</div>
+            </div>
+          </div>
+          <div class="diag-grid">
+            <div class="diag-card">
+              <div class="diag-kicker">1. Nə baş verdi?</div>
+              <div class="diag-text" id="d-what">02 Dekabr cari növbəsində istehsal həcmi 435 ton səviyyəsində stabildir.</div>
+            </div>
+            <div class="diag-card">
+              <div class="diag-kicker">2. Mümkün səbəb nədir?</div>
+              <div class="diag-text" id="d-cause">Kiber müdaxilə və ya mexaniki avadanlıq nasazlığı aşkarlanmayıb.</div>
+            </div>
+            <div class="diag-card">
+              <div class="diag-kicker">3. Nəyi yoxlamaq lazımdır?</div>
+              <div class="diag-text" id="d-check">Sistem avtonom rejimdə şəbəkə və telemetriya axınını izləyir.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: EXPANDED SIMULATION LAB -->
+      <section id="page-sim" class="page">
+        <div class="sim-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Hazır Sənaye və Kiber Ssenarilər</div>
+                <div class="card-sub">İstənilən ssenarini işə salın və nəticəni 3D xəritədə izləyin</div>
+              </div>
+              <button class="action-btn purple" onclick="healSystem()">Bütün Zonaları Bərpa Et</button>
+            </div>
+
+            <div class="scenario-grid">
+              <div class="scen-card" onclick="runSim('recon_ping')">
+                <div class="scen-title">1. Şəbəkə Kəşfiyyatı (Ping / Scan)</div>
+                <div class="scen-desc">Perimetr firewall-a xarici kəşfiyyat sorğusu göndərir. Normal xəbərdarlıq yaradır.</div>
+                <span class="scen-tag" style="background:var(--amber-tint);color:var(--amber);">Normal Xəbərdarlıq</span>
+              </div>
+
+              <div class="scen-card" onclick="runSim('cyber_plc')">
+                <div class="scen-title">2. Modbus TCP Write Flood</div>
+                <div class="scen-desc">SCADA / PLC Mərkəzinə icazəsiz registr dəyişmə paketləri göndərir.</div>
+                <span class="scen-tag" style="background:var(--red-tint);color:var(--red);">Kritik Kiberhücum</span>
+              </div>
+
+              <div class="scen-card" onclick="runSim('fault_cooling')">
+                <div class="scen-title">3. Soyutma Qülləsi B2 Nasazlığı</div>
+                <div class="scen-desc">Nasos filtrinin tıxanması nəticəsində silo temperaturu 97.6°C həddinə qalxır.</div>
+                <span class="scen-tag" style="background:var(--red-tint);color:var(--red);">Yüksək Temperatur</span>
+              </div>
+
+              <div class="scen-card" onclick="runSim('spoof_warehouse')">
+                <div class="scen-title">4. Xammal Anbarı A IoT Spoofing</div>
+                <div class="scen-desc">Anbar çəki sensoru ilə ERP stoku arasında 1.4 ton saxta fərq yaradır.</div>
+                <span class="scen-tag" style="background:var(--red-tint);color:var(--red);">Data Saxtakarlığı</span>
+              </div>
+
+              <div class="scen-card" onclick="runSim('line2_jam')">
+                <div class="scen-title">5. Robotik Qablaşdırma #2 Sapması</div>
+                <div class="scen-desc">Optik keyfiyyət sensorunda kalibrasiya gecikməsi yaradır.</div>
+                <span class="scen-tag" style="background:var(--amber-tint);color:var(--amber);">Xətt Xəbərdarlığı</span>
+              </div>
+
+              <div class="scen-card" onclick="healSystem()" style="border-color:rgba(5,150,105,0.35);">
+                <div class="scen-title" style="color:var(--green);">6. Avtonom AI Bərpa Protokolu</div>
+                <div class="scen-desc">Bütün hücumları bloklayır, ehtiyat klapanları açır və 7 zonanı bərpa edir.</div>
+                <span class="scen-tag" style="background:var(--green-tint);color:var(--green);">Tam Bərpa</span>
+              </div>
+            </div>
+
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+              <div class="card-title" style="margin-bottom:12px;">Xüsusi Parametrlərlə Test</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+                <div class="field">
+                  <label>Hədəf Zavod Zonası</label>
+                  <select id="sim-zone">
+                    <option value="cooling_b2">Soyutma Qülləsi B2 (Silolar)</option>
+                    <option value="plc_core">SCADA / PLC Mərkəzi</option>
+                    <option value="warehouse_a">Xammal Anbarı A</option>
+                    <option value="line_1">İstehsalat Xətti #1</option>
+                    <option value="line_2">Robotik Qablaşdırma #2</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Temperatur (°C)</label>
+                  <input type="number" id="sim-temp" value="96" />
+                </div>
+                <div class="field">
+                  <label>Modbus Trafik (pkt/s)</label>
+                  <input type="number" id="sim-pps" value="320" />
+                </div>
+              </div>
+              <button class="btn-main" onclick="runCustomSim()">Xüsusi Simulyasiyanı İcra Et</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Multi-Agent İcra Ardıcıllığı</div>
+                <div class="card-sub">3 müstəqil AI agentin real-vaxt qərar axını</div>
+              </div>
+            </div>
+            <div id="agent-pipeline" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: DEDICATED AI ANALYST WORKSPACE -->
+      <section id="page-ai" class="page">
+        <div class="card chat-wrap">
+          <div class="card-header">
+            <div>
+              <div class="card-title">NEXUS AI Analitik Agent</div>
+              <div class="card-sub">7 günlük istehsal datası, avadanlıq jurnalları və şəbəkə paketləri üzərindən canlı sorğu</div>
+            </div>
+            <span id="gemini-status" class="badge ok">Sistem Hazırdır</span>
+          </div>
+
+          <div class="chat-messages" id="chat-box">
+            <div class="bubble agent">Salam! Mən NEXUS OT-Guard AI Analitikiyəm. Zavodun gündəlik göstəriciləri, 28 Noyabr və 01 Dekabr anomaliyaları və ya şəbəkədən gələn paketlər barədə istənilən sualı verə bilərsiniz.</div>
+          </div>
+
+          <div class="prompt-chips">
+            <button class="chip-btn" onclick="quickAsk('Dünən istehsal niyə dayandı?')">Dünən istehsal niyə dayandı?</button>
+            <button class="chip-btn" onclick="quickAsk('28 Noyabrda hansı avadanlıqda problem çıxmışdı?')">28 Noyabrda nə baş vermişdi?</button>
+            <button class="chip-btn" onclick="quickAsk('Son şəbəkə xəbərdarlıqlarını analiz et')">Son şəbəkə xəbərdarlıqlarını analiz et</button>
+            <button class="chip-btn" onclick="quickAsk('Zavodun ümumi vəziyyəti barədə qısa hesabat ver')">Ümumi vəziyyət hesabatı</button>
+          </div>
+
+          <div class="chat-bar">
+            <input type="text" id="ai-input" placeholder="Sualınızı bura yazın..." onkeydown="if(event.key==='Enter') sendAi()" />
+            <button class="btn-main" id="ai-send-btn" style="width:auto;padding:0 22px;" onclick="sendAi()">Göndər</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: ADVANCED SETTINGS & NETWORK SENSOR -->
+      <section id="page-settings" class="page">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Şəbəkə Sensoru və İnterfeys Seçimi</div>
+                <div class="card-sub">Klikləyərək aktiv dinlənən şəbəkə interfeysini seçin</div>
+              </div>
+            </div>
+
+            <div id="ip-selector-list"></div>
+
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              <div class="field">
+                <label>Ping / Nmap Kəşfiyyat Xəbərdarlıq Səviyyəsi</label>
+                <select id="cfg-recon-sev">
+                  <option value="WARNING">Normal Xəbərdarlıq (Sakit Bildiriş)</option>
+                  <option value="CRITICAL">Kritik Həyəcan (Qırmızı Bloklama)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Kritik Temperatur Həddi (°C)</label>
+                <input type="number" id="cfg-temp-limit" value="85" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Real AI (Gemini) və Telegram SOC Bağlantısı</div>
+                <div class="card-sub">Canlı bildirişlər və LLM analizi üçün açarları daxil edin</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Google Gemini API Key</label>
+              <input type="password" id="cfg-gemini" placeholder="AIzaSy..." />
+            </div>
+            <div class="field">
+              <label>Telegram Bot Token (@BotFather)</label>
+              <input type="password" id="cfg-tg-token" placeholder="7123456789:AAH..." />
+            </div>
+            <div class="field">
+              <label>Telegram Chat ID (@userinfobot)</label>
+              <input type="text" id="cfg-tg-chat" placeholder="123456789" />
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:12px;">
+              <button class="btn-main" onclick="saveSettings()" style="flex:1;">Ayarları Yadda Saxla</button>
+              <button class="action-btn" onclick="testTelegram()">Telegram Test Et</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Qeydə Alınmış Şəbəkə Paketləri (Ping & Nmap Jurnalı)</div>
+              <div class="card-sub">Dinlənən portlar: 502 (Modbus), 102 (S7), 2222 (SSH), 8080 (HMI), 44818 (EtherNet/IP)</div>
+            </div>
+            <button class="action-btn" onclick="healSystem()">Statusu Sıfırla</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Vaxt</th>
+                <th>Mənbə IP</th>
+                <th>Protokol</th>
+                <th>Port</th>
+                <th>Aktivlik</th>
+                <th>Səviyyə</th>
+              </tr>
+            </thead>
+            <tbody id="pkt-table">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:20px;">Hələ xarici paket qeydə alınmayıb.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  let TOKEN = "";
+  let STATE = null;
+  let selectedZone = "cooling_b2";
+  let rotAngle = 0.66;
+  let zoomLevel = 1.0;
+  let dragging = false, moved = false, lastX = 0, phase = 0;
+  let hitZones = [];
+  let chartPoints = [];
+  let aiBusy = false;
+
+  function openPage(id, title, btn) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page-" + id).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("topbar-title").innerText = title;
+    if (id === "analytics" && STATE) drawSmoothChart(STATE.daily_history);
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle("dark-theme");
+    const dark = document.body.classList.contains("dark-theme");
+    document.getElementById("theme-text").innerText = dark ? "Açıq Tema" : "Tünd Tema";
+    if (STATE) drawSmoothChart(STATE.daily_history);
+  }
+
+  async function doLogin() {
+    const op = document.getElementById("op-id").value;
+    const pw = document.getElementById("op-pass").value;
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ operator_id: op, password: pw })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      TOKEN = data.token;
+      document.getElementById("login-screen").style.display = "none";
+      loadConfig();
+      pollState();
+      setInterval(pollState, 1600);
+      requestAnimationFrame(render3D);
+    } else {
+      alert("Giriş məlumatları yanlışdır.");
+    }
+  }
+
+  async function loadConfig() {
+    const res = await fetch("/api/config", { headers: { "Authorization": "Bearer " + TOKEN } });
+    if (res.ok) {
+      const c = await res.json();
+      document.getElementById("cfg-tg-chat").value = c.telegram_chat_id || "";
+      document.getElementById("cfg-recon-sev").value = c.recon_severity || "WARNING";
+      document.getElementById("cfg-temp-limit").value = c.temp_threshold || 85;
+      document.getElementById("gemini-status").innerText = c.has_gemini ? "Gemini AI Aktiv" : "Lokal Analitik";
+    }
+  }
+
+  async function saveSettings(overrideIp = null) {
+    const body = {
+      gemini_api_key: document.getElementById("cfg-gemini").value,
+      telegram_token: document.getElementById("cfg-tg-token").value,
+      telegram_chat_id: document.getElementById("cfg-tg-chat").value,
+      active_sensor_ip: overrideIp || (STATE ? STATE.active_sensor_ip : ""),
+      recon_severity: document.getElementById("cfg-recon-sev").value,
+      temp_threshold: parseInt(document.getElementById("cfg-temp-limit").value || "85")
+    };
+    const res = await fetch("/api/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+      body: JSON.stringify(body)
+    });
+    if (res.ok) {
+      loadConfig();
+      pollState();
+      if (!overrideIp) alert("Ayarlar yadda saxlanıldı.");
+    }
+  }
+
+  async function testTelegram() {
+    await saveSettings();
+    const res = await fetch("/api/test-telegram", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + TOKEN }
+    });
+    if (res.ok) alert("Telegram test mesajı uğurla göndərildi!");
+    else alert("Xəta: Bot Token və Chat ID-ni yoxlayın.");
+  }
+
+  async function pollState() {
+    if (!TOKEN) return;
+    const res = await fetch("/api/state", { headers: { "Authorization": "Bearer " + TOKEN } });
+    if (res.ok) {
+      STATE = await res.json();
+      updateUI(STATE);
+    }
+  }
+
+  async function runSim(scenario) {
+    const res = await fetch("/api/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+      body: JSON.stringify({ scenario })
+    });
+    if (res.ok) {
+      STATE = await res.json();
+      if (scenario === "cyber_plc") selectedZone = "plc_core";
+      if (scenario === "recon_ping") selectedZone = "firewall_gw";
+      if (scenario === "fault_cooling") selectedZone = "cooling_b2";
+      if (scenario === "spoof_warehouse") selectedZone = "warehouse_a";
+      if (scenario === "line2_jam") selectedZone = "line_2";
+      updateUI(STATE);
+    }
+  }
+
+  async function runCustomSim() {
+    const body = {
+      scenario: "custom",
+      target_zone: document.getElementById("sim-zone").value,
+      custom_temp: parseFloat(document.getElementById("sim-temp").value || "70"),
+      custom_pps: parseInt(document.getElementById("sim-pps").value || "20")
+    };
+    const res = await fetch("/api/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+      body: JSON.stringify(body)
+    });
+    if (res.ok) {
+      STATE = await res.json();
+      selectedZone = body.target_zone;
+      updateUI(STATE);
+    }
+  }
+
+  async function healSystem() {
+    const res = await fetch("/api/heal", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + TOKEN }
+    });
+    if (res.ok) {
+      STATE = await res.json();
+      updateUI(STATE);
+    }
+  }
+
+  function quickAsk(text) {
+    if (aiBusy) return;
+    document.getElementById("ai-input").value = text;
+    sendAi();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+  }
+
+  async function sendAi() {
+    if (aiBusy) return;
+    const inp = document.getElementById("ai-input");
+    const q = inp.value.trim();
+    if (!q) return;
+
+    aiBusy = true;
+    inp.value = "";
+    const box = document.getElementById("chat-box");
+    box.innerHTML += `<div class="bubble user">${escapeHtml(q)}</div>`;
+    const loadId = "load-" + Date.now();
+    box.innerHTML += `<div id="${loadId}" class="bubble agent" style="color:var(--text-secondary);">Analiz edilir...</div>`;
+    box.scrollTop = box.scrollHeight;
+
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+        body: JSON.stringify({ question: q })
+      });
+      const loadEl = document.getElementById(loadId);
+      if (res.status === 401) {
+        if (loadEl) loadEl.innerText = "Sessiya yenilənməlidir. Səhifəni F5 ilə yeniləyib daxil olun.";
+      } else if (res.ok) {
+        const data = await res.json();
+        if (loadEl) loadEl.innerHTML = escapeHtml(data.answer);
+      } else {
+        if (loadEl) loadEl.innerText = "Server xətası (" + res.status + ").";
+      }
+    } catch (err) {
+      const loadEl = document.getElementById(loadId);
+      if (loadEl) loadEl.innerText = "Bağlantı xətası: Serverlə əlaqə kəsildi.";
+    } finally {
+      aiBusy = false;
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  function updateUI(st) {
+    const chip = document.getElementById("global-status");
+    chip.className = "status-chip";
+    if (st.status === "WARNING") chip.classList.add("warning");
+    if (st.status === "CRITICAL") chip.classList.add("critical");
+    document.getElementById("global-status-text").innerText = st.status_text;
+
+    const z = st.buildings[selectedZone] || st.buildings.cooling_b2;
+    document.getElementById("insp-code").innerText = `${z.code} · AKTİV ZONA`;
+    document.getElementById("insp-name").innerText = z.name;
+    document.getElementById("hud-bname").innerText = z.name;
+    document.getElementById("hud-out").innerText = st.metrics.daily_output + " ton";
+    document.getElementById("hud-oee").innerText = st.metrics.oee + "%";
+
+    const mEl = document.getElementById("insp-metric");
+    mEl.innerText = z.metric;
+    mEl.style.color = z.status === "ok" ? "#10b981" : (z.status === "warning" ? "#f59e0b" : "#ff3b4e");
+    document.getElementById("insp-detail").innerText = z.detail;
+
+    // Top Zone Bar (OPSMASTER pill tabs)
+    const bar = document.getElementById("top-zone-bar");
+    bar.innerHTML = Object.values(st.buildings).map(b => {
+      const sel = b.id === selectedZone ? "selected" : "";
+      const alertCls = b.status !== "ok" ? "alert-tab" : "";
+      const icon = b.status !== "ok" ? "▲ " : "";
+      return `<button class="top-zone-tab ${sel} ${alertCls}" onclick="selectBuilding('${b.id}')">${icon}${b.name.toUpperCase()}</button>`;
+    }).join("");
+
+    // KPI Cards
+    document.getElementById("kpi-out").innerText = st.metrics.daily_output + " t";
+    document.getElementById("kpi-down").innerText = st.metrics.downtime_min + " dəq";
+    document.getElementById("kpi-loss").innerText = st.metrics.defect_rate + "%";
+    document.getElementById("kpi-oee").innerText = st.metrics.oee + "%";
+
+    setBadge("b-out", st.metrics.daily_output < 380 ? "bad" : "ok", st.metrics.daily_output < 380 ? "Düşüş" : "Normal");
+    setBadge("b-down", st.metrics.downtime_min > 15 ? "bad" : "ok", st.metrics.downtime_min > 15 ? "Yüksək" : "Minimal");
+    setBadge("b-loss", st.metrics.defect_rate > 2.5 ? "bad" : "ok", st.metrics.defect_rate > 2.5 ? "Artım" : "Təmiz");
+    setBadge("b-oee", st.metrics.oee < 85 ? "warn" : "ok", st.metrics.oee < 85 ? "Aşağı" : "Optimal");
+
+    document.getElementById("d-what").innerText = st.diagnosis.what_happened;
+    document.getElementById("d-cause").innerText = st.diagnosis.possible_cause;
+    document.getElementById("d-check").innerText = st.diagnosis.what_to_check;
+
+    document.getElementById("agent-pipeline").innerHTML = st.agent_steps.map(s => `
+      <div class="diag-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="diag-kicker" style="margin:0;">${s.agent}</span>
+          <span class="badge ok">${s.status}</span>
+        </div>
+        <div class="diag-text">${s.text}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("ip-selector-list").innerHTML = st.host_ips.map(ip => {
+      const act = ip === st.active_sensor_ip ? "active" : "";
+      return `<div class="ip-option ${act}" onclick="saveSettings('${ip}')"><span>İnterfeys IP: ${ip}</span><span>${act ? "Seçili Sensor" : "Seç"}</span></div>`;
+    }).join("");
+
+    if (st.packet_events.length > 0) {
+      document.getElementById("pkt-table").innerHTML = st.packet_events.map(ev => {
+        const cls = ev.severity === "CRITICAL" ? "bad" : "warn";
+        return `<tr><td>${ev.time}</td><td style="font-weight:600;">${ev.src_ip}</td><td>${ev.proto}</td><td>${ev.port || "ICMP"}</td><td>${ev.type}</td><td><span class="badge ${cls}">${ev.severity}</span></td></tr>`;
+      }).join("");
+    }
+
+    if (document.getElementById("page-analytics").classList.contains("active")) {
+      drawSmoothChart(st.daily_history);
+    }
+  }
+
+  function selectBuilding(id) {
+    selectedZone = id;
+    if (STATE) updateUI(STATE);
+  }
+
+  function setBadge(id, type, txt) {
+    const el = document.getElementById(id);
+    el.className = "badge " + type;
+    el.innerText = txt;
+  }
+
+  // SMOOTH SPLINE CHART
+  function drawSmoothChart(history) {
+    const canvas = document.getElementById("smoothChart");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 42, padR = 24, padT = 24, padB = 34;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const minV = 200, maxV = 480;
+
+    ctx.strokeStyle = "rgba(139, 92, 246, 0.12)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ch / 4) * i;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      const val = Math.round(maxV - ((maxV - minV) / 4) * i);
+      ctx.fillStyle = "#8b84a8";
+      ctx.font = "500 11px Inter";
+      ctx.textAlign = "right";
+      ctx.fillText(val + "t", padL - 8, y + 4);
+    }
+
+    chartPoints = history.map((d, i) => ({
+      x: padL + (i / (history.length - 1)) * cw,
+      y: padT + ch - ((d.output - minV) / (maxV - minV)) * ch,
+      data: d
+    }));
+
+    ctx.beginPath();
+    ctx.moveTo(chartPoints[0].x, chartPoints[0].y);
+    for (let i = 0; i < chartPoints.length - 1; i++) {
+      const p0 = chartPoints[i], p1 = chartPoints[i + 1];
+      const midX = (p0.x + p1.x) / 2;
+      ctx.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+    }
+
+    ctx.strokeStyle = "#7c3aed";
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    ctx.lineTo(chartPoints[chartPoints.length - 1].x, padT + ch);
+    ctx.lineTo(chartPoints[0].x, padT + ch);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    grad.addColorStop(0, "rgba(124, 58, 237, 0.24)");
+    grad.addColorStop(1, "rgba(124, 58, 237, 0.0)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    chartPoints.forEach(pt => {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.data.anomaly ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = pt.data.anomaly ? "#ff3b4e" : "#7c3aed";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.fillStyle = pt.data.anomaly ? "#ff3b4e" : "#7c7599";
+      ctx.font = "500 11.5px Inter";
+      ctx.textAlign = "center";
+      ctx.fillText(pt.data.day, pt.x, h - 10);
+    });
+  }
+
+  document.getElementById("smoothChart").addEventListener("mousemove", e => {
+    const rect = e.target.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const tip = document.getElementById("chart-tooltip");
+    const hit = chartPoints.find(p => Math.abs(p.x - mx) < 22);
+    if (hit) {
+      tip.style.display = "block";
+      tip.style.left = Math.min(rect.width - 210, Math.max(10, hit.x - 80)) + "px";
+      tip.style.top = Math.max(8, hit.y - 68) + "px";
+      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px;">${hit.data.day} · ${hit.data.output} ton</div><div style="color:var(--text-secondary);">Dayanma: ${hit.data.downtime} dəq · ${hit.data.cause}</div>`;
+    } else {
+      tip.style.display = "none";
+    }
+  });
+
+  // ARCHITECTURAL 3D INDUSTRIAL CAMPUS ENGINE (OPSMASTER STYLE)
+  const mapStage = document.getElementById("mapStage");
+  mapStage.addEventListener("mousedown", e => { dragging = true; moved = false; lastX = e.clientX; });
+  mapStage.addEventListener("wheel", e => {
+    e.preventDefault();
+    zoomLevel = Math.max(0.75, Math.min(1.5, zoomLevel - e.deltaY * 0.0008));
+  }, { passive: false });
+  window.addEventListener("mouseup", e => {
+    if (dragging && !moved) {
+      const r = mapStage.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      for (const h of hitZones) {
+        if (Math.hypot(mx - h.x, my - h.y) < 36) {
+          selectBuilding(h.id);
+          break;
+        }
+      }
+    }
+    dragging = false;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    if (Math.abs(e.clientX - lastX) > 2) moved = true;
+    rotAngle += (e.clientX - lastX) * 0.0065;
+    lastX = e.clientX;
+  });
+
+  function iso(x, y, z, cx, cy) {
+    const c = Math.cos(rotAngle), s = Math.sin(rotAngle);
+    const rx = (x * c - y * s) * zoomLevel;
+    const ry = (x * s + y * c) * zoomLevel;
+    return [cx + (rx - ry) * 0.88, cy + (rx + ry) * 0.44 - z * zoomLevel];
+  }
+
+  function paletteFor(status) {
+    if (status === "danger") {
+      return {
+        top: "#ff7a88", left: "#ff3b4e", right: "#991122",
+        edge: "rgba(255, 160, 170, 0.85)", glow: "rgba(255, 59, 78, 0.42)"
+      };
+    }
+    if (status === "warning") {
+      return {
+        top: "#fcd34d", left: "#f59e0b", right: "#92400e",
+        edge: "rgba(253, 224, 71, 0.8)", glow: "rgba(245, 158, 11, 0.35)"
+      };
+    }
+    return {
+      top: "#eef1f6", left: "#c2c9d6", right: "#798294",
+      edge: "rgba(255, 255, 255, 0.35)", glow: null
+    };
+  }
+
+  function drawArchBox(ctx, cx, cy, bx, by, bw, bd, z0, z1, status, roofRibs = false) {
+    const p = paletteFor(status);
+    const p000 = iso(bx - bw/2, by - bd/2, z0, cx, cy);
+    const p100 = iso(bx + bw/2, by - bd/2, z0, cx, cy);
+    const p110 = iso(bx + bw/2, by + bd/2, z0, cx, cy);
+    const p010 = iso(bx - bw/2, by + bd/2, z0, cx, cy);
+
+    const p001 = iso(bx - bw/2, by - bd/2, z1, cx, cy);
+    const p101 = iso(bx + bw/2, by - bd/2, z1, cx, cy);
+    const p111 = iso(bx + bw/2, by + bd/2, z1, cx, cy);
+    const p011 = iso(bx - bw/2, by + bd/2, z1, cx, cy);
+
+    // Left sunlit wall
+    ctx.fillStyle = p.left;
+    ctx.beginPath(); ctx.moveTo(...p010); ctx.lineTo(...p110); ctx.lineTo(...p111); ctx.lineTo(...p011); ctx.closePath();
+    ctx.fill(); ctx.strokeStyle = p.edge; ctx.lineWidth = 0.8; ctx.stroke();
+
+    // Right shaded wall
+    ctx.fillStyle = p.right;
+    ctx.beginPath(); ctx.moveTo(...p100); ctx.lineTo(...p110); ctx.lineTo(...p111); ctx.lineTo(...p101); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Top roof slab
+    ctx.fillStyle = p.top;
+    ctx.beginPath(); ctx.moveTo(...p001); ctx.lineTo(...p101); ctx.lineTo(...p111); ctx.lineTo(...p011); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    if (roofRibs) {
+      ctx.strokeStyle = status === "ok" ? "rgba(100, 112, 130, 0.35)" : "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1;
+      for (let t = -bw/2 + 8; t < bw/2; t += 8) {
+        const a = iso(bx + t, by - bd/2 + 3, z1 + 0.5, cx, cy);
+        const b = iso(bx + t, by + bd/2 - 3, z1 + 0.5, cx, cy);
+        ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+      }
+    }
+  }
+
+  function drawCylinderTower(ctx, cx, cy, bx, by, radius, z0, z1, status) {
+    const p = paletteFor(status);
+    const bot = iso(bx, by, z0, cx, cy);
+    const top = iso(bx, by, z1, cx, cy);
+    const rx = radius * zoomLevel * 1.15;
+    const ry = radius * zoomLevel * 0.58;
+
+    if (p.glow) {
+      ctx.save();
+      ctx.shadowColor = status === "danger" ? "#ff3b4e" : "#f59e0b";
+      ctx.shadowBlur = 28;
+      ctx.fillStyle = p.glow;
+      ctx.beginPath();
+      ctx.ellipse((bot[0]+top[0])/2, (bot[1]+top[1])/2, rx * 1.35, (bot[1]-top[1])*0.58, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Cylindrical body with metallic gradient
+    const grad = ctx.createLinearGradient(top[0] - rx, 0, top[0] + rx, 0);
+    grad.addColorStop(0, p.left);
+    grad.addColorStop(0.35, p.top);
+    grad.addColorStop(1, p.right);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(top[0] - rx, top[1]);
+    ctx.lineTo(bot[0] - rx, bot[1]);
+    ctx.ellipse(bot[0], bot[1], rx, ry, 0, Math.PI, 0, true);
+    ctx.lineTo(top[0] + rx, top[1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = p.edge;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    // Top cap
+    ctx.fillStyle = p.top;
+    ctx.beginPath();
+    ctx.ellipse(top[0], top[1], rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawAlertCage(ctx, cx, cy, bx, by, w, d, h, status, calloutText) {
+    const col = status === "danger" ? "rgba(255, 85, 100, 0.78)" : "rgba(251, 191, 36, 0.78)";
+    const ptsBot = [
+      iso(bx - w, by - d, 6, cx, cy), iso(bx + w, by - d, 6, cx, cy),
+      iso(bx + w, by + d, 6, cx, cy), iso(bx - w, by + d, 6, cx, cy)
+    ];
+    const ptsTop = [
+      iso(bx - w, by - d, h, cx, cy), iso(bx + w, by - d, h, cx, cy),
+      iso(bx + w, by + d, h, cx, cy), iso(bx - w, by + d, h, cx, cy)
+    ];
+
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(...ptsBot[i]); ctx.lineTo(...ptsTop[i]); ctx.stroke();
+      const nxt = (i + 1) % 4;
+      ctx.beginPath(); ctx.moveTo(...ptsTop[i]); ctx.lineTo(...ptsTop[nxt]); ctx.stroke();
+    }
+
+    // Floating Callout Pill (Like "High temperature" in OPSMASTER)
+    const anchor = iso(bx, by, h + 16, cx, cy);
+    ctx.font = "600 11px Inter";
+    const tw = ctx.measureText(calloutText).width + 20;
+    ctx.fillStyle = status === "danger" ? "rgba(35, 14, 20, 0.92)" : "rgba(35, 26, 12, 0.92)";
+    ctx.strokeStyle = status === "danger" ? "#ff3b4e" : "#f59e0b";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(anchor[0] - tw/2, anchor[1] - 12, tw, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+    ctx.fillText(calloutText, anchor[0], anchor[1] + 3);
+  }
+
+  function drawTargetPin(ctx, cx, cy, id, bx, by, bz, status, selected) {
+    const pt = iso(bx, by, bz, cx, cy);
+    hitZones.push({ id, x: pt[0], y: pt[1] });
+
+    if (selected) {
+      const pulse = (11 + Math.sin(phase * 3.5) * 3) * zoomLevel;
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], pulse, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+      ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = status === "danger" ? "#ff3b4e" : (status === "warning" ? "#f59e0b" : "#11131a");
+    ctx.fill();
+  }
+
+  function render3D() {
+    phase += 0.035;
+    hitZones = [];
+    const canvas = document.getElementById("factory3d");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const cx = rect.width / 2, cy = rect.height / 2 + 52;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // Subtle architectural floor grid
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+      ctx.lineWidth = 1;
+      for (let g = -280; g <= 280; g += 40) {
+        ctx.beginPath(); ctx.moveTo(...iso(g, -280, 0, cx, cy)); ctx.lineTo(...iso(g, 280, 0, cx, cy)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(...iso(-280, g, 0, cx, cy)); ctx.lineTo(...iso(280, g, 0, cx, cy)); ctx.stroke();
+      }
+
+      // Unified Architectural Base Plinth / Platform (OPSMASTER island slab)
+      const pw = 175, pd = 175, ph = 10;
+      const b000 = iso(-pw, -pd, 0, cx, cy), b100 = iso(pw, -pd, 0, cx, cy);
+      const b110 = iso(pw, pd, 0, cx, cy), b010 = iso(-pw, pd, 0, cx, cy);
+      const b001 = iso(-pw, -pd, ph, cx, cy), b101 = iso(pw, -pd, ph, cx, cy);
+      const b111 = iso(pw, pd, ph, cx, cy), b011 = iso(-pw, pd, ph, cx, cy);
+
+      ctx.fillStyle = "#191d28";
+      ctx.beginPath(); ctx.moveTo(...b010); ctx.lineTo(...b110); ctx.lineTo(...b111); ctx.lineTo(...b011); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#10131b";
+      ctx.beginPath(); ctx.moveTo(...b100); ctx.lineTo(...b110); ctx.lineTo(...b111); ctx.lineTo(...b101); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#222736";
+      ctx.beginPath(); ctx.moveTo(...b001); ctx.lineTo(...b101); ctx.lineTo(...b111); ctx.lineTo(...b011); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.stroke();
+
+      // Internal Platform Roads & Pipe Corridors
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 2.2;
+      [[[-110, 45], [-25, 10]], [[-25, 10], [-30, -85]], [[-25, 10], [85, -35]], [[85, -35], [105, 85]], [[-105, -90], [-30, -85]]].forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(...iso(a[0], a[1], ph + 2, cx, cy));
+        ctx.lineTo(...iso(b[0], b[1], ph + 2, cx, cy));
+        ctx.stroke();
+      });
+
+      const b = STATE ? STATE.buildings : {
+        firewall_gw: { status: "ok", metric: "IDS Aktiv" },
+        plc_core: { status: "ok", metric: "14 pkt/s" },
+        warehouse_a: { status: "ok", metric: "Stok 86%" },
+        line_1: { status: "ok", metric: "1450 RPM" },
+        line_2: { status: "ok", metric: "98.4%" },
+        cooling_b2: { status: "ok", metric: "63.8 °C" },
+        warehouse_b: { status: "ok", metric: "Brak 0.8%" }
+      };
+
+      // 1. Twin Cylindrical Silos (Cooling B2 / Fuel-Handling Towers - Back Center)
+      drawCylinderTower(ctx, cx, cy, -52, -98, 20, ph, ph + 96, b.cooling_b2.status);
+      drawCylinderTower(ctx, cx, cy, -10, -108, 20, ph, ph + 104, "ok");
+      if (b.cooling_b2.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, -52, -98, 25, 25, ph + 108, b.cooling_b2.status, `High temperature · ${b.cooling_b2.metric}`);
+      }
+
+      // 2. OT Perimeter Firewall Substation (Back Left)
+      drawArchBox(ctx, cx, cy, -122, -105, 46, 42, ph, ph + 26, b.firewall_gw.status, false);
+      drawCylinderTower(ctx, cx, cy, -134, -112, 5, ph + 26, ph + 46, b.firewall_gw.status);
+      if (b.firewall_gw.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, -122, -105, 28, 26, ph + 54, b.firewall_gw.status, `Perimeter Recon · ${b.firewall_gw.metric}`);
+      }
+
+      // 3. SCADA / PLC Central Command Building (Mid-Back)
+      drawArchBox(ctx, cx, cy, 42, -92, 52, 46, ph, ph + 44, b.plc_core.status, false);
+      drawArchBox(ctx, cx, cy, 42, -92, 30, 26, ph + 44, ph + 56, b.plc_core.status, false);
+      if (b.plc_core.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, 42, -92, 31, 28, ph + 66, b.plc_core.status, `PLC Anomaly · ${b.plc_core.metric}`);
+      }
+
+      // 4. Main Turbine & Machine Hall (Line #1 - Center)
+      drawArchBox(ctx, cx, cy, -25, 12, 82, 62, ph, ph + 38, b.line_1.status, true);
+      drawArchBox(ctx, cx, cy, -25, 12, 46, 26, ph + 38, ph + 45, b.line_1.status, false);
+      if (b.line_1.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, -25, 12, 46, 36, ph + 54, b.line_1.status, `Line #1 Alert · ${b.line_1.metric}`);
+      }
+
+      // 5. Robotics & 3-Smokestack Boiler Wing (Line #2 - Right)
+      drawArchBox(ctx, cx, cy, 98, -28, 56, 72, ph, ph + 34, b.line_2.status, true);
+      drawCylinderTower(ctx, cx, cy, 114, -52, 5.5, ph + 34, ph + 94, b.line_2.status);
+      drawCylinderTower(ctx, cx, cy, 114, -28, 5.5, ph + 34, ph + 94, b.line_2.status);
+      drawCylinderTower(ctx, cx, cy, 114, -4, 5.5, ph + 34, ph + 94, b.line_2.status);
+      if (b.line_2.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, 98, -28, 34, 42, ph + 98, b.line_2.status, `Line #2 Alert · ${b.line_2.metric}`);
+      }
+
+      // 6. Raw Material Tank Farm (Warehouse A - Front Left)
+      drawArchBox(ctx, cx, cy, -112, 48, 74, 72, ph, ph + 8, b.warehouse_a.status, false);
+      const tanks = [[-130, 28], [-108, 28], [-86, 28], [-130, 52], [-108, 52], [-86, 52], [-120, 74], [-96, 74]];
+      tanks.forEach(([tx, ty]) => drawCylinderTower(ctx, cx, cy, tx, ty, 8.5, ph + 8, ph + 28, b.warehouse_a.status));
+      if (b.warehouse_a.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, -112, 48, 42, 40, ph + 38, b.warehouse_a.status, `IoT Spoof · ${b.warehouse_a.metric}`);
+      }
+
+      // 7. Finished Goods Logistics Terminal (Warehouse B - Front Right)
+      drawArchBox(ctx, cx, cy, 78, 88, 92, 54, ph, ph + 26, b.warehouse_b.status, true);
+      if (b.warehouse_b.status !== "ok") {
+        drawAlertCage(ctx, cx, cy, 78, 88, 50, 32, ph + 36, b.warehouse_b.status, `Logistics Alert · ${b.warehouse_b.metric}`);
+      }
+
+      // Interactive Circular Target Pins
+      drawTargetPin(ctx, cx, cy, "cooling_b2", -52, -98, ph + 98, b.cooling_b2.status, selectedZone === "cooling_b2");
+      drawTargetPin(ctx, cx, cy, "firewall_gw", -122, -105, ph + 28, b.firewall_gw.status, selectedZone === "firewall_gw");
+      drawTargetPin(ctx, cx, cy, "plc_core", 42, -92, ph + 58, b.plc_core.status, selectedZone === "plc_core");
+      drawTargetPin(ctx, cx, cy, "line_1", -25, 12, ph + 47, b.line_1.status, selectedZone === "line_1");
+      drawTargetPin(ctx, cx, cy, "line_2", 98, -28, ph + 36, b.line_2.status, selectedZone === "line_2");
+      drawTargetPin(ctx, cx, cy, "warehouse_a", -108, 52, ph + 30, b.warehouse_a.status, selectedZone === "warehouse_a");
+      drawTargetPin(ctx, cx, cy, "warehouse_b", 78, 88, ph + 28, b.warehouse_b.status, selectedZone === "warehouse_b");
+    }
+    requestAnimationFrame(render3D);
+  }
+</script>
+</body>
+</html>
